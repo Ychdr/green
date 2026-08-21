@@ -1,0 +1,56 @@
+# macOS / Office temporary files
+.DS_Store
+._*
+.~*
+~$*
+
+# Python / Stata runtime products
+__pycache__/
+*.py[cod]
+*.log
+*.smcl
+*.gph
+*.out
+*.000
+
+# Local research data and generated results
+*.xlsx
+*.xls
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.dta
+*.sav
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.pkl
+*.rtf
+*.tex
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.zip
+*.7z
+*.rar
+/data/
+/results/
+/outputs/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tooling and scratch space
+node_modules/
+.venv/
+venv/
+.codex_tmp/
+*.ndjson
+**/rendered/
