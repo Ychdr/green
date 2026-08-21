@@ -1,0 +1,18 @@
+实际碳生产率1/3/5年年化转型速度：数据质量报告
+生成日期：13 Aug 2026 10:41:10
+实际GDP源表：/Users/feiyang/Desktop/数据低碳转型/地级市实际GDP数据.xlsx
+CO2源表：/Users/feiyang/Desktop/数据低碳转型/各地级市CO2总排放量.xlsx
+Cleaned：/Users/feiyang/Desktop/实证研究/整合完成数据_Cleaned.xlsx
+源表范围：296城×2012—2023年=3552条，键唯一。
+实际GDP口径：2012年为名义GDP基期，后续按GDP指数链式推算。
+2023年名义GDP有32条缺失，但实际GDP与GDP指数完整；名义GDP不参与LCT计算。
+GDP链式恒等式最大相对误差：  1.0647e-06
+CP=RGDP/CO2最大相对误差：  0.0000e+00
+所有RGDP、CO2、CP均为正；1/3/5年指标严格在完整源面板先计算。
+Cleaned为3325条、282城，所有键均能匹配源面板。
+Cleaned有效LCT观测：1年3044、3年2481、5年1917。
+旧GDP版关系：GDP_real_old=RGDP×10000；CP_oldGDP=CP×10000；
+本轮LCT_CPh=100×ln(LCT_progressh_oldGDP)，最大误差低于1e-10。
+回归均含八项控制、城市FE、年份FE，并按城市聚类。
+1/3/5窗口预先设定；GF与交互项BH校正分家族执行。
+两次完整构造及估计均通过cf逐值核验。

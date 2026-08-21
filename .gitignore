@@ -1,0 +1,56 @@
+# macOS / Office temporary files
+.DS_Store
+._*
+.~*
+~$*
+
+# Codex and editor scratch space
+.codex_tmp/
+/tmp/
+.idea/
+.vscode/
+*.swp
+*.tmp
+*.bak
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+node_modules
+.ipynb_checkpoints/
+
+# Stata / model runtime products
+*.log
+*.smcl
+*.gph
+*.out
+*.000
+
+# Inspection and rendering artifacts
+*.inspect.ndjson
+*.ndjson
+**/rendered/
+**/*渲染*/
+*核验.json
+*质量报告.json
+
+# Local research data and generated result tables (conservative default)
+# Curated, disclosure-safe artifacts can later be added explicitly with git add -f.
+*.xlsx
+*.xls
+*.dta
+*.sav
+*.csv
+*.rtf
+*.tex
+
+# Figures, proprietary literature, and bundled binaries
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.exe

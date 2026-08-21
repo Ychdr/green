@@ -1,0 +1,1 @@
+ lnPop lnEmp3 lnExp lnSciExp lnStudent lnMobile lnInternet lnWater lnSO2 Ind2_ratio Ind3_ratio Emp2_ratio GDP_growth Sewage_rate
