@@ -1,0 +1,5 @@
+﻿name,retained_name,note
+普通GML,DDF-GML,与径向DDF-GML同一算法和数列，不重复报告
+DDF-GML,DDF-GML,径向、固定投入、+GDP/-CO2、CRS全球技术集
+NDDF-GML,NDDF-GML,加权非径向非导向，显式K/L/E/GDP/CO2松弛
+CP,CP,实际GDP/CO2相对2012年的累计变化，不使用能源

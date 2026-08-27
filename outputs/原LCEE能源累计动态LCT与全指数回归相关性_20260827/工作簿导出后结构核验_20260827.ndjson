@@ -1,0 +1,12 @@
+{"kind":"sheet","id":"ws/vi9f82","name":"结论摘要","index":0,"range":"A1:B13","address":"A1:B13"}
+{"kind":"sheet","id":"ws/ciapxq","name":"正式核心回归","index":1,"range":"A1:N39","address":"A1:N39"}
+{"kind":"sheet","id":"ws/fn8tzo","name":"完整回归结果","index":2,"range":"A1:X563","address":"A1:X563"}
+{"kind":"sheet","id":"ws/ndxrcj","name":"正式相关性","index":3,"range":"A1:H12","address":"A1:H12"}
+{"kind":"sheet","id":"ws/b1rbq5","name":"全部相关性","index":4,"range":"A1:U143","address":"A1:U143"}
+{"kind":"sheet","id":"ws/52di22","name":"测度描述","index":5,"range":"A1:Q22","address":"A1:Q22"}
+{"kind":"sheet","id":"ws/3xq3na","name":"累计链质量","index":6,"range":"A1:K22","address":"A1:K22"}
+{"kind":"sheet","id":"ws/snr96n","name":"原LCEE能源审计","index":7,"range":"A1:H4","address":"A1:H4"}
+{"kind":"sheet","id":"ws/670wp9","name":"方法审计","index":8,"range":"A1:C7","address":"A1:C7"}
+{"kind":"sheet","id":"ws/i5db55","name":"A_B核验","index":9,"range":"A1:G7","address":"A1:G7"}
+{"kind":"sheet","id":"ws/7yxbly","name":"变量说明","index":10,"range":"A1:B19","address":"A1:B19"}
+{"kind":"sheet","id":"ws/e39z3d","name":"来源说明","index":11,"range":"A1:B8","address":"A1:B8"}

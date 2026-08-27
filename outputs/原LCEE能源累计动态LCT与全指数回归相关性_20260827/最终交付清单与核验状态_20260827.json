@@ -1,0 +1,63 @@
+{
+  "created_at": "2026-08-27T15:56:01.060820+08:00",
+  "output_dir": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827",
+  "A_B_checks": [
+    {
+      "component": "原LCEE能源测度",
+      "rows_A": 13512,
+      "rows_B": 13512,
+      "matched_rows": 13512,
+      "max_abs_numeric_diff": 0.0,
+      "tolerance": 1e-10,
+      "status": "PASS",
+      "file_A": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/lcee_energy_measurement/原LCEE能源_DDF_NDDF_GML累计指数.csv",
+      "sha256_A": "2f750080fbf43a3e4d49a13578f4efca07041256ed2c90c4463c51bb16aa4a8e",
+      "file_B": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runB/lcee_energy_measurement/原LCEE能源_DDF_NDDF_GML累计指数.csv",
+      "sha256_B": "ebd0c387d03dcb950c3295139a2c789a78fa2bc8c775a8f047e8ee25e778f32c"
+    },
+    {
+      "component": "全累计动态面板",
+      "rows_A": 64224,
+      "rows_B": 64224,
+      "matched_rows": 64224,
+      "max_abs_numeric_diff": 0.0,
+      "tolerance": 1e-10,
+      "status": "PASS",
+      "file_A": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/combined/全累计动态LCT测度面板.csv",
+      "sha256_A": "3f5c0ed0e0fe34f069501d1c3e7c00085abf6d3fcdb5ee9d524d0f586cd65f82",
+      "file_B": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runB/combined/全累计动态LCT测度面板.csv",
+      "sha256_B": "b8d05d11cb900ee711696e7397c24179dd47774c1694171c4a997b4fecfff6bc"
+    },
+    {
+      "component": "Stata完整回归",
+      "rows_A": 560,
+      "rows_B": 560,
+      "matched_rows": 560,
+      "max_abs_numeric_diff": 0.0,
+      "tolerance": 1e-10,
+      "status": "PASS",
+      "file_A": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT回归结果_完整精度.csv",
+      "sha256_A": "899669f26485b52cd4b8cdca3ff73f80f01f2756e75f9f698b69c7845cfffa30",
+      "file_B": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runB/regression/全累计动态LCT回归结果_完整精度.csv",
+      "sha256_B": "899669f26485b52cd4b8cdca3ff73f80f01f2756e75f9f698b69c7845cfffa30"
+    },
+    {
+      "component": "与原LCEE相关性",
+      "rows_A": 140,
+      "rows_B": 140,
+      "matched_rows": 140,
+      "max_abs_numeric_diff": 0.0,
+      "tolerance": 1e-10,
+      "status": "PASS",
+      "file_A": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/correlation/所有累计指数与原LCEE相关性.csv",
+      "sha256_A": "705577413b7dcb89930dae4fba1dc5dc2f8261525bee42041c68a19aaeaf9a1a",
+      "file_B": "/Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runB/correlation/所有累计指数与原LCEE相关性.csv",
+      "sha256_B": "705577413b7dcb89930dae4fba1dc5dc2f8261525bee42041c68a19aaeaf9a1a"
+    }
+  ],
+  "formal_measurement_specs": 9,
+  "all_measurement_specs": 19,
+  "regression_rows": 560,
+  "correlation_rows": 140,
+  "status": "PASS"
+}

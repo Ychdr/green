@@ -1,0 +1,11 @@
+{
+  "created_at": "2026-08-27T15:51:58.762978+08:00",
+  "run_tag": "A",
+  "script_sha256": "1554733bcb75bbb397c127e10dcd8f8eb080f539a5e44c975fe2c7c95cec0569",
+  "specifications": 19,
+  "formal_specifications": 9,
+  "common_cities": 271,
+  "all_quality_pass": true,
+  "max_identity_error": 1.8207657603852567e-13,
+  "status": "PASS"
+}

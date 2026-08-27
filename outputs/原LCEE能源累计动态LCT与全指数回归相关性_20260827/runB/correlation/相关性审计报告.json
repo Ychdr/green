@@ -1,0 +1,11 @@
+{
+  "created_at": "2026-08-27T15:54:26.948789+08:00",
+  "run_tag": "B",
+  "dynamic_panel_sha256": "b8d05d11cb900ee711696e7397c24179dd47774c1694171c4a997b4fecfff6bc",
+  "old_lcee_sha256": "f86471bd3f4b3b1488d3d53add3b31508a2d474581bf956bd495449296ed08cf",
+  "original_LCEE_definition": "EEP in 城市低碳转型效率NDDF.xlsx; old-paper legacy score",
+  "correlation_start_year": 2013,
+  "reason_excluding_2012": "all cumulative dynamic indicators are mechanically zero at base year",
+  "rows": 140,
+  "status": "PASS"
+}

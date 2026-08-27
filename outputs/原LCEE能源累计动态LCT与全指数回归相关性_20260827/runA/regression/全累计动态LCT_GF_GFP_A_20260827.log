@@ -1,0 +1,489 @@
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT_GF_GFP_A_20260827.log
+  log type:  text
+ opened on:  27 Aug 2026, 15:53:22
+
+. 
+. foreach f in "$PANEL" "$COMMON" "$CLEANED" "$GFSOURCE" {
+  2.     confirm file `"`f'"'
+  3. }
+
+. 
+. /*------------------------ 1. 冻结GF并合并面板 ---------------------------*/
+. import excel using "$CLEANED", sheet("Sheet1") firstrow clear
+(45 vars, 3,325 obs)
+
+. isid Provname Cityname Year
+
+. rename GF GF_clean_eps01
+
+. tempfile cleaned gfsource master common
+
+. save `cleaned', replace
+(file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000002 not found)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000002 saved as .dta format
+
+. 
+. import delimited using "$GFSOURCE", clear varnames(1) encoding("utf-8") ///
+>     case(preserve) asdouble bindquote(strict) maxquotedrows(unlimited)
+(8 vars, 3,576 obs)
+
+. isid Provname Cityname Year
+
+. keep Provname Cityname Year GF_eps001 GF_eps01 GF_frozen
+
+. save `gfsource', replace
+(file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000003 not found)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000003 saved as .dta format
+
+. 
+. use `cleaned', clear
+
+. merge 1:1 Provname Cityname Year using `gfsource'
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           251
+        from master                         0  (_merge==1)
+        from using                        251  (_merge==2)
+
+    Matched                             3,325  (_merge==3)
+    -----------------------------------------
+
+. assert _merge!=1
+
+. drop if _merge==2
+(251 observations deleted)
+
+. drop _merge
+
+. assert abs(GF_eps001-GF_frozen)<1e-12
+
+. assert abs(GF_clean_eps01-GF_eps01)<1e-12
+
+. generate double GF=GF_eps001
+
+. save `master', replace
+(file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000004 not found)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000004 saved as .dta format
+
+. 
+. import delimited using "$COMMON", clear varnames(1) encoding("utf-8") ///
+>     case(preserve) bindquote(strict) maxquotedrows(unlimited)
+(2 vars, 271 obs)
+
+. isid Provname Cityname
+
+. generate byte strict_common=1
+
+. save `common', replace
+(file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000005 not found)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000005 saved as .dta format
+
+. 
+. import delimited using "$PANEL", clear varnames(1) encoding("utf-8") ///
+>     case(preserve) asdouble bindquote(strict) maxquotedrows(unlimited)
+(14 vars, 64,224 obs)
+
+. isid method energy sample sample_role source_period Provname Cityname Year
+
+. assert inrange(Year,2012,2023)
+
+. assert CumM>0 if !missing(CumM)
+
+. assert abs(LnCumM-100*ln(CumM))<1e-8 if !missing(LnCumM,CumM)
+
+. merge m:1 Provname Cityname Year using `master'
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                         2,041
+        from master                     2,041  (_merge==1)
+        from using                          0  (_merge==2)
+
+    Matched                            62,183  (_merge==3)
+    -----------------------------------------
+
+. keep if _merge==3
+(2,041 observations deleted)
+
+. drop _merge
+
+. merge m:1 Provname Cityname using `common'
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                         1,364
+        from master                     1,364  (_merge==1)
+        from using                          0  (_merge==2)
+
+    Matched                            60,819  (_merge==3)
+    -----------------------------------------
+
+. replace strict_common=0 if missing(strict_common)
+(1,364 real changes made)
+
+. drop _merge
+
+. egen long city_id=group(Provname Cityname)
+
+. egen long spec_id=group(method energy sample sample_role source_period), label
+
+. compress
+  variable city_id was long now int
+  variable spec_id was long now byte
+  (310,915 bytes saved)
+
+. save "$REG/全累计动态LCT_GF_GFP_合并面板.dta", replace
+file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT_GF_GFP_合并面板.dta saved
+
+. export delimited using "$REG/全累计动态LCT_GF_GFP_合并面板.csv", replace
+file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT_GF_GFP_合并面板.csv saved
+
+. 
+. /*------------------------ 2. 结果容器 ----------------------------------*/
+. tempname rh
+
+. global RH `rh'
+
+. postfile `rh' str12 method str8 energy str28 sample str28 sample_role ///
+>     str18 sample_scope str12 source_period str16 model str24 term ///
+>     double b se t p ci_low ci_high N cities r2_within year_min year_max ///
+>     double GF_mean GFP_mean using "$REG/回归结果_raw.dta", replace
+
+. 
+. capture program drop post_one
+
+. program define post_one
+  1.     syntax, METHOD(string) ENERGY(string) SAMPLE(string) ROLE(string) ///
+>         SCOPE(string) PERIOD(string) MODEL(string) TERM(string) EXPR(string asis) ///
+>         GFMEAN(real) GFPMEAN(real)
+  2.     capture quietly lincom `expr'
+  3.     if _rc {
+  4.         local bb=.
+  5.         local ss=.
+  6.         local tt=.
+  7.         local pp=.
+  8.         local ll=.
+  9.         local uu=.
+ 10.     }
+ 11.     else {
+ 12.         local bb=r(estimate)
+ 13.         local ss=r(se)
+ 14.         local tt=`bb'/`ss'
+ 15.         local pp=r(p)
+ 16.         local ll=r(lb)
+ 17.         local uu=r(ub)
+ 18.     }
+ 19.     local nn=e(N)
+ 20.     local ng=e(N_g)
+ 21.     local rw=e(r2_w)
+ 22.     quietly summarize Year if e(sample), meanonly
+ 23.     local ymin=r(min)
+ 24.     local ymax=r(max)
+ 25.     post $RH ("`method'") ("`energy'") ("`sample'") ("`role'") ///
+>         ("`scope'") ("`period'") ("`model'") ("`term'") ///
+>         (`bb') (`ss') (`tt') (`pp') (`ll') (`uu') (`nn') (`ng') (`rw') ///
+>         (`ymin') (`ymax') (`gfmean') (`gfpmean')
+ 26. end
+
+. 
+. /*------------------------ 3. 逐指标回归 -------------------------------*/
+. levelsof spec_id, local(specs)
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
+
+. tempfile fullpanel specpanel
+
+. save `fullpanel', replace
+(file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000006 not found)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000006 saved as .dta format
+
+. foreach sid of local specs {
+  2.     use `fullpanel', clear
+  3.     keep if spec_id==`sid'
+  4.     quietly levelsof method, local(meth) clean
+  5.     quietly levelsof energy, local(ene) clean
+  6.     quietly levelsof sample, local(samp) clean
+  7.     quietly levelsof sample_role, local(role) clean
+  8.     quietly levelsof source_period, local(per) clean
+  9.     save `specpanel', replace
+ 10.     local scopes "own_full"
+ 11.     if `"`role'"'=="formal_core" local scopes "own_full strict_common"
+ 12. 
+.     foreach sc of local scopes {
+ 13.         use `specpanel', clear
+ 14.         if `"`sc'"'=="strict_common" keep if strict_common==1
+ 15.         egen byte coremiss=rowmiss(LnCumM GF GFP $CTRL)
+ 16.         quietly count if coremiss==0
+ 17.         if r(N)==0 {
+ 18.             display as error "无完整回归样本: `meth'/`ene'/`samp'/`sc'"
+ 19.             exit 459
+ 20.         }
+ 21.         quietly summarize GF if coremiss==0, meanonly
+ 22.         local gfmean=r(mean)
+ 23.         generate double GF_c=GF-`gfmean'
+ 24.         quietly summarize GFP if coremiss==0, meanonly
+ 25.         local gfpmean=r(mean)
+ 26.         generate double GFP_c=GFP-`gfpmean'
+ 27.         drop coremiss
+ 28.         xtset city_id Year
+ 29. 
+.         quietly xtreg LnCumM GF $CTRL i.Year, fe vce(cluster city_id)
+ 30.         foreach v in GF $CTRL {
+ 31.             post_one, method("`meth'") energy("`ene'") sample("`samp'") ///
+>                 role("`role'") scope("`sc'") period("`per'") ///
+>                 model("main") term("`v'") expr("`v'") ///
+>                 gfmean(`gfmean') gfpmean(`gfpmean')
+ 32.         }
+ 33. 
+.         quietly xtreg LnCumM c.GF_c##c.GFP_c $CTRL i.Year, ///
+>             fe vce(cluster city_id)
+ 34.         post_one, method("`meth'") energy("`ene'") sample("`samp'") ///
+>             role("`role'") scope("`sc'") period("`per'") ///
+>             model("moderation") term("GF_at_mean_GFP") expr("GF_c") ///
+>             gfmean(`gfmean') gfpmean(`gfpmean')
+ 35.         post_one, method("`meth'") energy("`ene'") sample("`samp'") ///
+>             role("`role'") scope("`sc'") period("`per'") ///
+>             model("moderation") term("GFP_at_mean_GF") expr("GFP_c") ///
+>             gfmean(`gfmean') gfpmean(`gfpmean')
+ 36.         post_one, method("`meth'") energy("`ene'") sample("`samp'") ///
+>             role("`role'") scope("`sc'") period("`per'") ///
+>             model("moderation") term("GFxGFP") expr("c.GF_c#c.GFP_c") ///
+>             gfmean(`gfmean') gfpmean(`gfpmean')
+ 37.         foreach v in $CTRL {
+ 38.             post_one, method("`meth'") energy("`ene'") sample("`samp'") ///
+>                 role("`role'") scope("`sc'") period("`per'") ///
+>                 model("moderation") term("`v'") expr("`v'") ///
+>                 gfmean(`gfmean') gfpmean(`gfpmean')
+ 39.         }
+ 40.     }
+ 41. }
+(58,858 observations deleted)
+(file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 not found)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(124 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,982 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(0 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,982 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(0 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,982 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(0 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,982 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(0 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,982 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(0 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,982 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(0 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,982 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(0 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,858 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(58,982 observations deleted)
+file /var/folders/43/3vn2g3l54r39czd3ygj2z1d80000gn/T//St51573.000007 saved as .dta format
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+(0 observations deleted)
+
+Panel variable: city_id (unbalanced)
+ Time variable: Year, 2012 to 2023, but with gaps
+         Delta: 1 unit
+
+. postclose `rh'
+
+. 
+. /*------------------------ 4. 完整精度与四位小数 ------------------------*/
+. use "$REG/回归结果_raw.dta", clear
+
+. sort method energy sample sample_scope model term
+
+. generate byte city_FE=1
+
+. generate byte year_FE=1
+
+. generate byte city_clustered_SE=1
+
+. save "$REG/全累计动态LCT回归结果_完整精度.dta", replace
+(file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT回归结果_完整精度.dta not found)
+file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT回归结果_完整精度.dta saved
+
+. export delimited using "$REG/全累计动态LCT回归结果_完整精度.csv", replace
+(file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT回归结果_完整精度.csv not found)
+file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT回归结果_完整精度.csv saved
+
+. 
+. preserve
+
+.     keep if inlist(term,"GF","GF_at_mean_GFP","GFP_at_mean_GF","GFxGFP")
+(448 observations deleted)
+
+.     export delimited using "$REG/全累计动态LCT核心回归结果_完整精度.csv", replace
+(file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT核心回归结果_完整精度.csv not found)
+file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT核心回归结果_完整精度.csv saved
+
+. restore
+
+. 
+. foreach v in b se t p ci_low ci_high r2_within GF_mean GFP_mean {
+  2.     generate str16 `v'_fmt=cond(missing(`v'),"",string(`v',"%12.4f"))
+  3. }
+
+. foreach v in N cities year_min year_max {
+  2.     generate str12 `v'_fmt=cond(missing(`v'),"",string(`v',"%12.0f"))
+  3. }
+
+. order method energy sample sample_role sample_scope source_period model term ///
+>     b_fmt se_fmt t_fmt p_fmt ci_low_fmt ci_high_fmt N_fmt cities_fmt ///
+>     r2_within_fmt year_min_fmt year_max_fmt GF_mean_fmt GFP_mean_fmt ///
+>     city_FE year_FE city_clustered_SE
+
+. export delimited using "$REG/全累计动态LCT回归结果_四位小数.csv", replace
+(file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT回归结果_四位小数.csv not found)
+file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT回归结果_四位小数.csv saved
+
+. 
+. keep if inlist(term,"GF","GF_at_mean_GFP","GFP_at_mean_GF","GFxGFP")
+(448 observations deleted)
+
+. export delimited using "$REG/全累计动态LCT核心回归结果_四位小数.csv", replace
+(file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT核心回归结果_四位小数.csv not found)
+file /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT核心回归结果_四位小数.csv saved
+
+. 
+. log close
+      name:  <unnamed>
+       log:  /Users/feiyang/.codex/worktrees/7f46/实证研究/outputs/原LCEE能源累计动态LCT与全指数回归相关性_20260827/runA/regression/全累计动态LCT_GF_GFP_A_20260827.log
+  log type:  text
+ closed on:  27 Aug 2026, 15:53:28
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
